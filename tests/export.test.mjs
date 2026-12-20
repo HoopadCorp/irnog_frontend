@@ -69,3 +69,12 @@ test("registration and proposals do not simulate submission", () => {
   for (const name of ["buyTicket", "cfp"])
     assert.doesNotMatch(html(name), /<form|buy ticket|submit|checkout/i);
 });
+test("brand, favicon and direct conference links are present", () => {
+  assert.ok(existsSync("out/logo/identity.png"));
+  for (const name of pages) {
+    const page = html(name.slice(0, -5));
+    assert.ok(page.includes('href="/logo/network.svg"'), name);
+    assert.ok(!page.includes("/logo/Logo.png"), name);
+  }
+  for (let id = 1; id <= 7; id++) assert.ok(html("index").includes('href="/irnog/' + id + '"'));
+});

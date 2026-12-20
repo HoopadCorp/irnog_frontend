@@ -55,7 +55,7 @@ export function Navigation() {
     >
       <div className="wrap navbar">
         <a href="/" aria-label="خانهٔ ایرناگ">
-          <img src="/logo/Logo.png" className="brand" width="100" height="55" alt="ایرناگ" />
+          <span className="brand" role="img" aria-label="ایرناگ" />
         </a>
         <button
           className="toggle"

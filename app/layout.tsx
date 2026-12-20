@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: { default: "ایرناگ | گروه گردانندگان شبکهٔ اینترنت ایران", template: "%s | ایرناگ" },
   description:
     "اخبار، برنامه و فیلم همایش‌های گروه گردانندگان شبکهٔ اینترنت ایران، شیوه‌نامه و راه‌های عضویت در ایرناگ.",
-  icons: { icon: "/logo/Logo.png" },
+  icons: { icon: { url: "/logo/network.svg", type: "image/svg+xml" } },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -25,6 +25,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <div className="wrap">
             <div className="footgrid">
               <div>
+                <span className="brand" role="img" aria-label="ایرناگ" />
                 <strong>گروه گردانندگان شبکهٔ اینترنت ایران</strong>
                 <p>برای گفت‌وگو با دبیرخانه به ما ایمیل بزنید.</p>
                 <a href={email}>
