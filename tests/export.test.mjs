@@ -1,0 +1,71 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+
+const pages = readdirSync("out", { recursive: true }).filter((x) => x.endsWith(".html"));
+const html = (name) =>
+  readFileSync("out/" + name + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+test("all public pages have Persian headings and RTL layout", () => {
+  for (const name of [
+    "index",
+    "rules",
+    "cfp",
+    "buyTicket",
+    "irnog",
+    "news",
+    "about",
+    "committee",
+    "membership",
+    "contact",
+    "404",
+  ])
+    assert.ok(pages.includes(name + ".html"), name);
+  for (const file of pages) {
+    const page = html(file.slice(0, -5));
+    assert.match(page, /<html[^>]*lang="fa"[^>]*dir="rtl"/, file);
+    assert.equal(page.match(/<h1\b/g)?.length, 1, file);
+    assert.match(page, /<h1[^>]*>[^<]*[آ-ی]/, file);
+  }
+});
+test("internal links, anchors and assets resolve", () => {
+  for (const file of pages) {
+    const page = html(file.slice(0, -5));
+    for (const [, url] of page.matchAll(/(?:href|src)="([^"]*)"/g)) {
+      if (!url.startsWith("/") && !url.startsWith("#")) continue;
+      const [path, id] = url.split("#");
+      const base = path === "/" ? "index" : path ? path.substring(1).split("?")[0] : file.slice(0, -5);
+      if (id) assert.ok(html(base).includes('id="' + id + '"'), file + ": " + url);
+      else assert.ok(pages.includes(base + ".html") || existsSync("out/" + base), file + ": " + url);
+    }
+  }
+});
+test("all seven conferences and the Isfahan program are available", () => {
+  for (let i = 1; i <= 7; i++) assert.ok(html("irnog").includes('href="/irnog/' + i + '"'));
+  const seven = html("irnog/7");
+  for (const word of ["اصفهان", "۱۸ اردیبهشت ۱۴۰۴", "کارگاه‌های", "برنامهٔ روز همایش", "فیلم کامل همایش"])
+    assert.ok(seven.includes(word), word);
+});
+test("news is sourced from the matching Telegram posts", () => {
+  const news = pages.filter((f) => f.startsWith("news/"));
+  assert.ok(news.length >= 9);
+  for (const file of news) {
+    const id = file.slice(5, -5);
+    assert.match(id, /^\d{3,}$/);
+    assert.ok(html("news").includes('href="/news/' + id + '"'));
+    assert.ok(html("news/" + id).includes('href="https://t.me/irnog/' + id + '"'));
+  }
+});
+test("committee portraits are distinct and the retired entry is absent", () => {
+  for (const route of ["index", "committee"]) {
+    const page = html(route);
+    assert.doesNotMatch(page, /Keshizadeh|ابراهیم/i);
+    const portraits = [...page.matchAll(/<img[^>]*src="(\/pics\/[^"]+)"/g)].map((m) => m[1]);
+    assert.equal(new Set(portraits.map((path) => readFileSync("out" + path, "base64"))).size, 10);
+    assert.ok(portraits.includes("/pics/vahid.png"));
+  }
+});
+test("registration and proposals do not simulate submission", () => {
+  assert.match(html("buyTicket"), /ثبت‌نام باز نیست/);
+  for (const name of ["buyTicket", "cfp"])
+    assert.doesNotMatch(html(name), /<form|buy ticket|submit|checkout/i);
+});

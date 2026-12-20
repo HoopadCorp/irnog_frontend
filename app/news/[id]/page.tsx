@@ -1,33 +1,40 @@
-"use client";
-import Image from "next/image";
-import ReactMarkdown from "react-markdown";
-import { useParams } from "next/navigation";
-import { FC } from "react";
-import { newsContent } from "@/components/News/NewsContent";
+import { channel, posts, persianDate } from "@/lib/content";
+import { Page } from "@/components/common";
+import { notFound } from "next/navigation";
+import { ArrowUpLeft } from "lucide-react";
 
-const NewsPage: FC = () => {
-  const params = useParams();
-  const { id } = params;
-  const page = newsContent.find((page) => page.key === id);
-
+type Props = { params: Promise<{ id: string }> };
+export const generateStaticParams = () => posts.map((p) => ({ id: String(p.id) }));
+async function postFor({ params }: Props) {
+  const { id } = await params;
+  return posts.find((p) => String(p.id) === id) ?? notFound();
+}
+export async function generateMetadata(props: Props) {
+  const p = await postFor(props);
+  return { title: p.title, description: p.intro };
+}
+export default async function Story(props: Props) {
+  const p = await postFor(props);
   return (
-    <div className=" h-auto">
-      <div className="  rounded-t-4xl  bg-gradient-to-b from-orange-500 to-neutral-900  flex flex-col justify-center items-center">
-        <h1 className="text-white text-center  text-4xl lg:text-5xl py-20 leading-relaxed ">
-          {page?.value.title}
-        </h1>
-        <Image
-          src={page?.value.image ?? "/pics/default.jpg"}
-          width={700}
-          height={700}
-          alt="newsImage"
-          className=" rounded-3xl px-6"
-        />
-        <div className="text-white text-right mt-24  mx-4 lg:mx-36 text-wrap  text-base/12 pb-36 ">
-          <div>{page?.value.content}</div>
+    <Page title={p.title} parent={["اخبار", "/news"]}>
+      <article className="prose">
+        <div className="meta">
+          <span>{p.category}</span>
+          <time dateTime={p.date}>{persianDate(p.date)}</time>
         </div>
-      </div>
-    </div>
+        {p.id === 359 && <img src="/events/group.jpg" alt="عکس گروهی همایش اصفهان" />}
+        <p>{p.intro}</p>
+        <p>{p.text}</p>
+        <div className="actions">
+          <a className="button" href={p.link[1]}>
+            {p.link[0]}
+            <ArrowUpLeft size={18} />
+          </a>
+          <a className="inline" href={channel + "/" + p.id}>
+            اصل خبر در تلگرام
+          </a>
+        </div>
+      </article>
+    </Page>
   );
-};
-export default NewsPage;
+}
