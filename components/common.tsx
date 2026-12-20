@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowUpLeft, CalendarDays, MapPin } from "lucide-react";
-import { members, persianDate, type Post } from "@/lib/content";
+import { members, persianDate, social, type Post } from "@/lib/content";
 import { fa, type EventInfo } from "@/lib/events";
 
 export function Page({
@@ -106,5 +106,18 @@ export function Committee() {
         );
       })}
     </ul>
+  );
+}
+
+// Local SVGs from Simple Icons 11.15.0 (CC0).
+export function SocialLinks() {
+  return (
+    <div className="social">
+      {social.map(([name, url, icon]) => (
+        <a key={url} href={url} aria-label={name} title={name}>
+          <img src={"/logo/" + icon + ".svg"} width="22" height="22" alt="" />
+        </a>
+      ))}
+    </div>
   );
 }

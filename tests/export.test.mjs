@@ -113,3 +113,16 @@ test("FreeBSD credit follows the development sponsor on every page", () => {
     );
   }
 });
+test("five named social logos in each footer and the contact section", () => {
+  const names = ["telegram", "linkedin", "instagram", "youtube", "x"];
+  for (const file of pages) {
+    const page = html(file.slice(0, -5));
+    const groups = [...page.matchAll(/<div class="social">(.+?)<\/div>/gs)];
+    assert.equal(groups.length, file === "contact.html" ? 2 : 1, file);
+    for (const [, group] of groups) {
+      assert.equal(group.match(/<a /g)?.length, 5, file);
+      assert.equal(group.match(/aria-label="[^"]+" title="[^"]+"/g)?.length, 5, file);
+      for (const icon of names) assert.ok(group.includes('src="/logo/' + icon + '.svg"'), file + icon);
+    }
+  }
+});

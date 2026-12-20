@@ -25,11 +25,11 @@ export const channel = "https://t.me/irnog";
 export const bot = "https://t.me/irnogbot";
 export const email = "mailto:info@irnog.net";
 export const social = [
-  ["کانال تلگرام", channel],
-  ["لینکدین", "https://www.linkedin.com/company/irnog/"],
-  ["اینستاگرام", "https://www.instagram.com/irnog/"],
-  ["یوتیوب", "https://www.youtube.com/@irnog-ir"],
-  ["ایکس", "https://x.com/irannog"],
+  ["کانال تلگرام", channel, "telegram"],
+  ["لینکدین", "https://www.linkedin.com/company/irnog/", "linkedin"],
+  ["اینستاگرام", "https://www.instagram.com/irnog/", "instagram"],
+  ["یوتیوب", "https://www.youtube.com/@irnog-ir", "youtube"],
+  ["ایکس", "https://x.com/irannog", "x"],
 ];
 
 export type Post = {

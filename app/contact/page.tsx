@@ -1,5 +1,5 @@
-import { Page } from "@/components/common";
-import { email, social } from "@/lib/content";
+import { Page, SocialLinks } from "@/components/common";
+import { email } from "@/lib/content";
 export const metadata = { title: "تماس با ما" };
 export default function Contact() {
   return (
@@ -15,13 +15,7 @@ export default function Contact() {
         </a>
         <h2>ارتباط با گروه</h2>
         <p>برای پیگیری برنامه‌ها و دسترسی به فیلم‌ها از این کانال‌ها استفاده کنید.</p>
-        <div className="actions">
-          {social.map(([label, url]) => (
-            <a className="inline" href={url} key={url}>
-              {label}
-            </a>
-          ))}
-        </div>
+        <SocialLinks />
         <h2>حمایت از دورهمی</h2>
         <p>
           <a className="inline" href="/news/371">

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import "@fontsource-variable/vazirmatn";
 import "./globals.css";
 import { Appearance } from "@/components/appearance";
+import { SocialLinks } from "@/components/common";
 import { Navigation } from "@/components/interactive";
-import { email, social } from "@/lib/content";
+import { email } from "@/lib/content";
 import { Mail } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -56,13 +57,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 </div>
                 <div>
                   <strong>راه‌های ارتباطی</strong>
-                  <div className="social">
-                    {social.map(([name, url]) => (
-                      <a key={url} href={url}>
-                        {name}
-                      </a>
-                    ))}
-                  </div>
+                  <SocialLinks />
                 </div>
               </div>
               <div className="bottom">
