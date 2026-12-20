@@ -1,9 +1,10 @@
 "use client";
 
-import { useAnimation } from "./appearance";
+import { animationSpeed, useAnimation } from "./appearance";
 import { useEffect, useRef, useState } from "react";
 
 type Point = [number, number];
+const mobileCount = 18;
 const anchors: Point[] = [
   [42, 151],
   [97, 310],
@@ -29,14 +30,6 @@ const anchors: Point[] = [
   [435, 194],
   [161, 340],
   [414, 408],
-  [515, 119],
-  [64, 365],
-  [257, 27],
-  [198, 419],
-  [133, 54],
-  [528, 277],
-  [48, 205],
-  [408, 52],
 ];
 // Each path starts at the observer. Its local ASN is not in the received AS_PATH.
 const routes = [
@@ -71,14 +64,16 @@ function trace(points: Point[], route: number[]) {
 }
 // Group links by intensity so a frame updates only four SVG paths.
 function links(points: Point[]) {
+  // A slightly larger connection radius keeps the sparse graph connected.
+  const radius = points.length === mobileCount ? 198 : 186;
   const paths = ["", "", "", ""];
   for (let i = 0; i < points.length; i++) {
     const [x, y] = points[i];
     for (let j = 0; j < i; j++) {
       const [u, v] = points[j];
       const d = Math.hypot(x - u, y - v);
-      if (d < 162)
-        paths[Math.min(3, Math.floor((162 - d) / 28))] += "M" + x + " " + y + "L" + u + " " + v;
+      if (d < radius)
+        paths[Math.min(3, Math.floor((radius - d) / 34))] += "M" + x + " " + y + "L" + u + " " + v;
     }
   }
   return paths;
@@ -116,7 +111,7 @@ export function Network() {
         previous = next;
         setStepIndex(next);
       }
-      const count = narrow.matches ? 24 : anchors.length;
+      const count = narrow.matches ? mobileCount : anchors.length;
       const points = anchors
         .slice(0, count)
         .concat(extra)
@@ -171,7 +166,7 @@ export function Network() {
     function tick(now: number) {
       const interval = 1000 / (narrow.matches ? 20 : 30);
       if (!last || now - last >= interval - 0.5) {
-        if (last) elapsed.current += Math.min(now - last, 100) / 1000;
+        if (last) elapsed.current += (animationSpeed * Math.min(now - last, 100)) / 1000;
         last = now;
         draw(elapsed.current);
       }
@@ -201,8 +196,8 @@ export function Network() {
       const columns = Math.min(8, Math.floor(margin / 68));
       for (let col = 0; col < columns; col++) {
         const offset = ((col + 0.62) * margin) / columns;
-        for (let row = 0; row < 5; row++) {
-          const y = 45 + row * 88 + 18 * Math.sin(row * 7 + col * 4);
+        for (let row = 0; row < 4; row++) {
+          const y = 55 + row * 112 + 18 * Math.sin(row * 7 + col * 4);
           extra.push([-offset, y], [580 + offset, 450 - y]);
         }
       }
@@ -290,7 +285,7 @@ export function Network() {
         </g>
         {anchors.map(([x, y], i) => (
           <g
-            className="dot"
+            className={i < mobileCount ? "dot" : "dot desktopDot"}
             key={i}
             transform={`translate(${x} ${y})`}
             fill={i % 3 === 0 ? "#b6d7ff" : "#ff913e"}

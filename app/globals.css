@@ -369,12 +369,27 @@ header {
 .team {
   padding: 0;
   margin: 28px 0 0;
-  display: grid;
-  gap: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  --columns: 6;
+  --spacing: 18px;
+  gap: var(--spacing);
   list-style: none;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.team li {
+  flex: 0 0 calc((100% + var(--spacing)) / var(--columns) - var(--spacing));
+  min-width: 0;
+}
+.team .initials {
+  display: grid;
+  place-items: center;
+  background: var(--night);
+  color: #ffb675;
+  font-size: 21px;
 }
 .team li > * {
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -396,7 +411,8 @@ header {
   top: 12px;
   color: var(--sub);
 }
-.team img {
+.team img,
+.team .initials {
   border-radius: 50%;
   object-fit: cover;
   width: 72px;
@@ -706,7 +722,8 @@ footer a:hover {
     padding: 19px;
   }
   .team {
-    gap: 10px;
+    --columns: 4;
+    --spacing: 10px;
   }
   .team li > * {
     font-size: 14px;
@@ -780,7 +797,7 @@ footer a:hover {
     margin-bottom: 18px;
   }
   .team {
-    grid-template-columns: repeat(3, 1fr);
+    --columns: 3;
   }
   .footgrid {
     grid-template-columns: 1fr 1fr;
@@ -847,9 +864,10 @@ footer a:hover {
     font-size: 14px;
   }
   .team {
-    grid-template-columns: 1fr 1fr;
+    --columns: 2;
   }
-  .team img {
+  .team img,
+  .team .initials {
     width: 59px;
     height: 59px;
   }
@@ -1281,7 +1299,7 @@ footer a:hover {
   max-height: clamp(490px, 30vw, 730px);
 }
 @media (max-width: 800px) {
-  .network .dot:nth-of-type(n + 26) {
+  .network .desktopDot {
     display: none;
   }
 }
@@ -1299,7 +1317,7 @@ footer a:hover {
   border-bottom: 1px dotted #8eabc8;
 }
 .asLabel text {
-  font: 600 16px monospace;
+  font: 600 13px monospace;
   paint-order: stroke;
   stroke: #0b1f3a;
   stroke-width: 6px;
@@ -1424,7 +1442,7 @@ footer a:hover {
   display: flex;
   align-items: center;
   gap: 10px;
-  font: 13px/1.5 monospace;
+  font: 11px/1.5 monospace;
   white-space: nowrap;
   border-radius: 8px;
   background: #0d2541ed;
@@ -1454,7 +1472,7 @@ footer a:hover {
 }
 .phase {
   font:
-    500 12px/1.6 "Vazirmatn Variable",
+    500 10.5px/1.6 "Vazirmatn Variable",
     sans-serif;
   color: #ffc287;
 }
@@ -1514,8 +1532,8 @@ footer a:hover {
     max-width: 370px;
   }
   .asLabel text {
-    font-size: 20px;
-    stroke-width: 8px;
+    font-size: 16px;
+    stroke-width: 6px;
   }
   .tools {
     margin-right: auto;
@@ -1527,12 +1545,12 @@ footer a:hover {
 @media (max-width: 540px) {
   .signal,
   .asPath {
-    font-size: 11px;
+    font-size: 10px;
     gap: 7px;
     padding: 4px 7px;
   }
   .phase {
-    font-size: 11px;
+    font-size: 10px;
   }
   .tools {
     gap: 0;
@@ -1592,13 +1610,13 @@ footer a:hover {
     font-size: clamp(17px, 1vw, 21px);
   }
   .team {
-    gap: clamp(16px, 1.35vw, 32px);
+    --spacing: clamp(16px, 1.35vw, 32px);
   }
 }
 @media (min-width: 1950px) {
   .team {
-    grid-template-columns: repeat(10, minmax(0, 1fr));
-    gap: clamp(12px, 1vw, 32px);
+    --columns: 11;
+    --spacing: clamp(12px, 1vw, 32px);
   }
   .spotlight {
     grid-template-columns: minmax(0, 810px) minmax(0, 1fr);
@@ -1690,6 +1708,6 @@ footer a:hover {
   .signal,
   .asPath,
   .phase {
-    font-size: 16px;
+    font-size: 13.5px;
   }
 }

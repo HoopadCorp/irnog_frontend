@@ -62,6 +62,11 @@ test("committee portraits are distinct and the retired entry is absent", () => {
     const portraits = [...page.matchAll(/<img[^>]*src="(\/pics\/[^"]+)"/g)].map((m) => m[1]);
     assert.equal(new Set(portraits.map((path) => readFileSync("out" + path, "base64"))).size, 10);
     assert.ok(portraits.includes("/pics/vahid.png"));
+    const team = page.match(/<ul class="team">(.+?)<\/ul>/s)[1];
+    assert.equal(team.match(/<li>/g)?.length, 11);
+    assert.equal(team.match(/<span>آیسان نظرمحمدی<\/span>/g)?.length, 1);
+    assert.ok(team.includes("https://www.linkedin.com/in/aysan-nazarmohammadi-0b72b51a6/"));
+    assert.match(team, /class="initials">آ ن<\/span>/);
   }
 });
 test("registration and proposals do not simulate submission", () => {

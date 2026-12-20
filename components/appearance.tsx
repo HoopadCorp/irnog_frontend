@@ -3,6 +3,8 @@
 import { createContext, useContext, useState, useEffect, useRef } from "react";
 import { Moon, Sun, Play, Pause } from "lucide-react";
 
+export const animationSpeed = 0.75;
+
 const Animation = createContext({ paused: false, reduce: true, toggle: () => {} });
 export const useAnimation = () => useContext(Animation);
 
@@ -150,7 +152,7 @@ function Backdrop({ stopped }: { stopped: boolean }) {
     }
     function tick(now: number) {
       if (!last || now - last >= (width <= 800 ? 82 : 49)) {
-        if (last) time.current += Math.min(120, now - last) / 1000;
+        if (last) time.current += (animationSpeed * Math.min(120, now - last)) / 1000;
         last = now;
         draw();
       }
