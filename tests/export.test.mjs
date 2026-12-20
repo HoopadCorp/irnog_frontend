@@ -89,3 +89,11 @@ test("the BGP illustration identifies itself and development credit is site-wide
       file,
     );
 });
+test("theme and graph controls are available on every page", () => {
+  for (const file of pages) {
+    const page = html(file.slice(0, -5));
+    assert.equal(page.match(/<canvas\b/g)?.length, 1, file);
+    assert.match(page, /class="theme"/, file);
+  }
+  assert.doesNotMatch(html("index"), /class="routing"/);
+});

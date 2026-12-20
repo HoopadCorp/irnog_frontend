@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { Controls } from "./appearance";
 import { usePathname } from "next/navigation";
 import { ArrowLeft, ArrowRight, ChevronDown, Menu, Search, UserRoundPlus, X } from "lucide-react";
 import { fa } from "@/lib/events";
@@ -104,9 +105,10 @@ export function Navigation() {
             ),
           )}
         </nav>
-        <a className="join" href="/membership">
+        <Controls />
+        <a className="join" aria-label="عضویت در ایرناگ" href="/membership">
           <UserRoundPlus size={18} />
-          عضویت در ایرناگ
+          <span>عضویت در ایرناگ</span>
         </a>
       </div>
     </header>

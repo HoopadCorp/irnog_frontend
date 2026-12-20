@@ -1,6 +1,6 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
+import { useAnimation } from "./appearance";
 import { useEffect, useRef, useState } from "react";
 
 type Point = [number, number];
@@ -54,17 +54,18 @@ const systems = [
   { node: 7, asn: 64519, dx: 20, dy: 34 },
 ];
 const asns = new Map(systems.map(({ node, asn }) => [node, asn]));
+// Fictional RPKI data: only AS64520 may originate the /48. Its authorized
+// providers are 64518 and 64519. Invalid candidates never enter the selected path.
 const phases = [
-  { route: 0, label: "اعلان مسیر اصلی" },
-  { route: 0, label: "مسیر اصلی" },
-  { route: 1, label: "پس‌گرفتن مسیر اصلی" },
-  { route: 1, label: "مسیر جایگزین" },
-  { route: 0, label: "اعلان دوبارهٔ مسیر اصلی" },
+  { route: 0, label: "اعلان مسیر اصلی", detail: "2001:db8:1200::/48" },
+  { route: 0, label: "مبدأ مجاز", detail: "RPKI · ROA → AS64520" },
+  { route: 0, label: "رد مبدأ غیرمجاز", detail: "ROV × AS64525", rejected: true },
+  { route: 1, label: "پس‌گرفتن مسیر اصلی", detail: "BGP − AS64513" },
+  { route: 1, label: "مسیر جایگزین", detail: "2001:db8:1200::/48" },
+  { route: 1, label: "رد تأمین‌کنندهٔ غیرمجاز", detail: "ASPA × 64520 → 64523", rejected: true },
+  { route: 0, label: "بازگشت مسیر اصلی", detail: "BGP + AS64513" },
 ];
-function phaseAt(t: number) {
-  const s = t % 20;
-  return s < 3 ? 0 : s < 9 ? 1 : s < 12 ? 2 : s < 17 ? 3 : 4;
-}
+
 function trace(points: Point[], route: number[]) {
   return "M" + route.map((i) => points[i].join(" ")).join("L");
 }
@@ -85,14 +86,16 @@ function links(points: Point[]) {
 export function Network() {
   const ref = useRef<SVGSVGElement>(null);
   const elapsed = useRef(0);
-  const [phase, setPhase] = useState(0);
+  const [stepIndex, setStepIndex] = useState(0);
+  const phase = Math.floor(stepIndex / 2);
+  const showPath = (phase === 0 || phase === 4 || phase === 6) && stepIndex % 2 === 1;
   const active = phases[phase].route;
-  const [paused, setPaused] = useState(false);
-  const [enabled, setEnabled] = useState(false);
+  const { paused, reduce } = useAnimation();
+  const event = phases[phase];
   useEffect(() => {
     const svg = ref.current;
     if (!svg) return;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+
     const narrow = matchMedia("(max-width: 800px)");
     const dots = svg.querySelectorAll<SVGGElement>(".dot");
     const edges = svg.querySelectorAll<SVGPathElement>(".edges");
@@ -105,10 +108,10 @@ export function Network() {
       last = 0;
     let pointer: Point | null = null;
     function draw(time: number) {
-      const next = phaseAt(time);
+      const next = Math.floor((time % 28) / 2);
       if (next !== previous) {
         previous = next;
-        setPhase(next);
+        setStepIndex(next);
       }
       const count = narrow.matches ? 24 : anchors.length;
       const points = anchors.slice(0, count).map(([x, y], i): Point => {
@@ -137,8 +140,8 @@ export function Network() {
       links(points).forEach((path, i) => edges[i].setAttribute("d", path));
       routes.forEach((route, i) => {
         wires[i].setAttribute("d", trace(points, route));
-        const cycle = time % 20;
-        const sinceSwitch = cycle >= 17 ? cycle - 17 : cycle >= 9 ? cycle - 9 : cycle;
+        const cycle = time % 28;
+        const sinceSwitch = cycle >= 24 ? cycle - 24 : cycle >= 12 ? cycle - 12 : cycle;
         const pos = (sinceSwitch * 1.6) % (route.length - 1);
         const step = Math.floor(pos),
           f = pos - step;
@@ -163,8 +166,8 @@ export function Network() {
     function sync() {
       cancelAnimationFrame(frame);
       last = 0;
-      setEnabled(!reduce.matches);
-      if (reduce.matches || paused || document.hidden || !visible) return;
+
+      if (reduce || paused || document.hidden || !visible) return;
       frame = requestAnimationFrame(tick);
     }
     const observer = new IntersectionObserver(([entry]) => {
@@ -173,7 +176,7 @@ export function Network() {
     });
     observer.observe(svg);
     function move(e: PointerEvent) {
-      if (e.pointerType !== "mouse" || paused || reduce.matches) return;
+      if (e.pointerType !== "mouse" || paused || reduce) return;
       const box = (e.currentTarget as SVGSVGElement).getBoundingClientRect();
       pointer = [((e.clientX - box.left) * 580) / box.width, ((e.clientY - box.top) * 450) / box.height];
     }
@@ -182,7 +185,7 @@ export function Network() {
     }
     svg.addEventListener("pointermove", move);
     svg.addEventListener("pointerleave", leave);
-    reduce.addEventListener("change", sync);
+
     document.addEventListener("visibilitychange", sync);
     sync();
     return () => {
@@ -190,12 +193,18 @@ export function Network() {
       observer.disconnect();
       svg.removeEventListener("pointermove", move);
       svg.removeEventListener("pointerleave", leave);
-      reduce.removeEventListener("change", sync);
+
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [paused]);
+  }, [paused, reduce]);
   return (
-    <div className="network" data-route={active}>
+    <div
+      className="network"
+      data-route={active}
+      data-path={showPath}
+      role="img"
+      aria-label="شبیه‌سازی BGP و اعتبارسنجی مسیر با RPKI و ASPA"
+    >
       <svg ref={ref} viewBox="0 0 580 450" aria-hidden="true">
         <defs>
           <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
@@ -252,6 +261,16 @@ export function Network() {
             <circle r="2.4" fill="#fff7ce" />
           </g>
         ))}
+        {event.rejected && (
+          <g stroke="#ff9582" fill="none" strokeWidth="2.5" className="rejection">
+            <path
+              d={phase === 2 ? "M542 167 L540 301 L486 369" : "M542 167 L540 301"}
+              strokeDasharray="6 5"
+            />
+            <circle cx="540" cy="301" r="14" fill="#401e2b" />
+            <path d="M534 295l12 12m0-12-12 12" />
+          </g>
+        )}
         <image href="/logo/network.svg" x="158" y="96" width="256" height="256" />
         {systems.map(({ node, asn, dx, dy }) => (
           <g
@@ -269,31 +288,19 @@ export function Network() {
           </g>
         ))}
       </svg>
-      <div className="routing" dir="rtl">
-        <div>
-          <span>شبیه‌سازی BGP</span>
-          <span key={phase} className="phase">
-            {phases[phase].label}
-          </span>
-        </div>
-        <bdi dir="ltr">2001:db8:1200::/48</bdi>
-        <bdi dir="ltr" className="asPath" key={active}>
-          AS_PATH &nbsp;
-          {routes[active]
-            .slice(1)
-            .map((node) => asns.get(node))
-            .join(" ")}
-        </bdi>
-      </div>
-      {enabled && (
-        <button
-          className="motion"
-          onClick={() => setPaused((v) => !v)}
-          aria-label={paused ? "ادامهٔ پویانمایی شبکه" : "توقف پویانمایی شبکه"}
-        >
-          {paused ? <Play size={16} /> : <Pause size={16} />}
-        </button>
-      )}
+      <span className={"signal" + (event.rejected ? " denied" : "")} key={phase} dir="ltr">
+        <bdi>{event.detail}</bdi>
+        <span className="phase" dir="rtl">
+          {event.label}
+        </span>
+      </span>
+      <span className="asPath" key={"route" + active} dir="ltr">
+        AS_PATH{" "}
+        {routes[active]
+          .slice(1)
+          .map((node) => asns.get(node))
+          .join(" ")}
+      </span>
     </div>
   );
 }

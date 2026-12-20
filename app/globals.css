@@ -21,6 +21,7 @@ html {
 body {
   margin: 0;
   background: var(--canvas);
+  isolation: isolate;
   color: var(--body);
   font:
     400 17px/1.9 "Vazirmatn Variable",
@@ -228,7 +229,7 @@ header {
   color: var(--ink);
 }
 .button {
-  background: var(--blue);
+  background: #184478;
   color: #fff;
 }
 .button:hover {
@@ -332,7 +333,9 @@ header {
   background: #eff1f5;
   color: #434f63;
 }
-.tint,
+.tint {
+  background: color-mix(in srgb, var(--soft) 72%, transparent);
+}
 .callout {
   background: var(--soft);
 }
@@ -342,10 +345,10 @@ header {
   align-items: center;
   gap: 16px;
   padding: 22px 12px;
-  border-bottom: 1px solid #dce3ed;
+  border-bottom: 1px solid var(--line);
 }
 .eventRow:hover {
-  background: #e8edf5;
+  background: var(--soft);
 }
 .eventRow strong {
   font-size: 1.25rem;
@@ -401,7 +404,7 @@ header {
   box-shadow: 0 0 0 4px var(--paper);
 }
 footer {
-  background: #0b1f3a;
+  background: #0b1f3af8;
   color: #c7d3e4;
   font-size: 15px;
 }
@@ -483,7 +486,7 @@ footer a:hover {
 }
 .prose .note {
   list-style: none;
-  border-inline-start: 3px solid #c2cfe2;
+  border-inline-start: 3px solid var(--line);
   padding-inline-start: 15px;
   font-size: 16px;
 }
@@ -521,7 +524,7 @@ footer a:hover {
   padding: 8px 16px;
   min-height: 52px;
   background: var(--paper);
-  border: 1px solid #c2cfe2;
+  border: 1px solid var(--line);
   border-radius: 12px;
 }
 .filter input {
@@ -886,7 +889,7 @@ footer a:hover {
   }
 }
 .mast {
-  background: radial-gradient(ellipse at 23% 58%, #16375e 0%, transparent 48%), var(--night);
+  background: radial-gradient(ellipse at 23% 58%, #16375edb 0%, transparent 48%), #0b1f3af8;
   color: #c7d3e4;
   overflow: hidden;
 }
@@ -955,7 +958,7 @@ footer a:hover {
   color: #ffab6b;
 }
 .archive {
-  background: var(--paper);
+  background: color-mix(in srgb, var(--paper) 68%, transparent);
   padding-bottom: 60px;
 }
 .editions,
@@ -1077,13 +1080,13 @@ footer a:hover {
   margin: 0;
 }
 .team li > * {
-  background: white;
+  background: var(--paper);
   border: 1px solid var(--line);
   padding-block: 21px;
 }
 .team a:hover {
   border-color: var(--orange);
-  background: white;
+  background: var(--paper);
 }
 .participate {
   padding-block: 34px;
@@ -1112,7 +1115,7 @@ footer a:hover {
   overflow: hidden;
 }
 .schedule li:nth-child(even) {
-  background: #f3f6fa;
+  background: var(--soft);
 }
 .schedule li:hover {
   box-shadow: inset -4px 0 var(--orange);
@@ -1248,24 +1251,6 @@ footer a:hover {
   width: 100%;
   height: auto;
 }
-.motion {
-  position: absolute;
-  bottom: 5px;
-  right: 0;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  color: #bed1ec;
-  border: 1px solid #ffffff42;
-  background: #0b1f3acc;
-  border-radius: 50%;
-}
-.motion:hover,
-.motion:focus-visible {
-  color: white;
-  border-color: var(--orange);
-}
 @media (max-width: 800px) {
   .network .dot:nth-of-type(n + 26) {
     display: none;
@@ -1288,44 +1273,210 @@ footer a:hover {
   stroke-width: 6px;
   stroke-linejoin: round;
 }
-.routing {
-  margin: 6px 0 0;
-  padding: 10px 0 0;
-  border-top: 1px solid #ffffff30;
-  font-size: 14px;
-  color: #c4d6ee;
+@media (max-width: 520px) {
+  .bottom {
+    flex-wrap: wrap;
+  }
+  .sponsor {
+    font-size: 11px;
+  }
 }
-.routing > div {
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #081529;
+  --paper: #11253f;
+  --soft: #162d49;
+  --body: #c5d3e6;
+  --sub: #abbdd5;
+  --ink: #eef5ff;
+  --blue: #92c7ff;
+  --line: #2c4461;
+}
+.backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.9;
+}
+[data-theme="light"] .archive {
+  background: rgb(255 255 255 / 22%);
+}
+[data-theme="light"] .tint {
+  background: color-mix(in srgb, var(--soft) 32%, transparent);
+}
+[data-theme="dark"] .backdrop {
+  opacity: 0.92;
+}
+[data-theme="dark"] .mast {
+  background: radial-gradient(ellipse at 23% 54%, #173e695c, transparent 56%), #0b1f3a99;
+}
+[data-theme="dark"] .button:not(.lead .button) {
+  background: #214f7b;
+  color: white;
+}
+[data-theme="dark"] .button:not(.lead .button):hover {
+  background: #316496;
+}
+[data-theme="dark"]
+  :is(
+    .eyebrow,
+    .inline:hover,
+    .textlink:hover,
+    .adjacent a:hover,
+    .resources a:hover,
+    .schedule time,
+    .participate svg,
+    .resources a svg,
+    .eventRow .details svg,
+    .newsCard a:hover h3,
+    .participate a:hover,
+    .eventRow:hover strong
+  ) {
+  color: #ffb675;
+}
+[data-theme="dark"] .meta span {
+  background: #412e26;
+  color: #ffc38d;
+}
+[data-theme="dark"] .newsCard:nth-of-type(3n + 2) .meta span {
+  background: #213e60;
+  color: #b7d9ff;
+}
+[data-theme="dark"] .newsCard:nth-of-type(3n) .meta span {
+  background: #303954;
+  color: #d3dbff;
+}
+[data-theme="dark"] .editions > div a:is(:hover, :focus-visible),
+.join:hover {
+  color: var(--night);
+}
+[data-theme="dark"] .sponsor a {
+  color: #ebf4ff;
+}
+.tools {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 3px;
+  direction: ltr;
 }
-.routing bdi {
+.tools button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: #e1edff;
+}
+.tools button:hover,
+.tools button:focus-visible {
+  color: #ffac70;
+  background: #ffffff15;
+}
+.theme svg:last-child,
+[data-theme="dark"] .theme svg:first-child {
+  display: none;
+}
+[data-theme="dark"] .theme svg:last-child {
   display: block;
-  text-align: left;
-  font: 14px/1.8 monospace;
-  white-space: nowrap;
 }
-.routing bdi:first-of-type {
-  color: #f6f9ff;
+.sponsor a {
+  display: inline;
+}
+.network {
+  width: 100%;
+  padding-block: 23px 0;
+}
+.signal,
+.asPath {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 13px/1.5 monospace;
+  white-space: nowrap;
+  border-radius: 8px;
+  background: #0d2541ed;
+  border: 1px solid #41658a;
+  padding: 5px 10px;
+  color: #d5e7ff;
+  box-shadow: 0 5px 16px #05132944;
+}
+.signal {
+  top: 0;
+  right: 0;
+}
+.signal:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: #63d9bd;
+  border-radius: 50%;
+  box-shadow: 0 0 9px #58e4c1;
+}
+.signal.denied:before {
+  background: #ff978a;
+  box-shadow: 0 0 9px #ff8065;
+}
+.signal.denied {
+  border-color: #c47468;
 }
 .phase {
-  color: #ffb475;
+  font:
+    500 12px/1.6 "Vazirmatn Variable",
+    sans-serif;
+  color: #ffc287;
+}
+.denied .phase {
+  color: #ffb2a6;
+}
+.asPath {
+  top: 0;
+  right: 0;
+  border-inline-start: 2px solid var(--orange);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .phase,
+  .signal,
   .asPath {
-    animation: reveal 0.65s ease-out;
+    animation: appear 0.45s ease-out;
   }
-  @keyframes reveal {
+  @keyframes appear {
     from {
-      opacity: 0.3;
-      transform: translateY(3px);
+      opacity: 0.4;
+      transform: translateY(4px);
     }
     to {
       opacity: 1;
       transform: none;
     }
+  }
+}
+@media (max-width: 1050px) {
+  .navbar nav {
+    gap: 15px;
+  }
+  .navbar .brand {
+    width: 116px;
+  }
+  .join {
+    font-size: 14px;
+    padding: 7px 10px;
+  }
+}
+@media (min-width: 801px) and (max-width: 960px), (max-width: 540px) {
+  .join span {
+    display: none;
+  }
+  .join {
+    padding: 0;
+    min-height: 38px;
+    width: 38px;
+    flex-shrink: 0;
+  }
+  .navbar .brand {
+    width: clamp(82px, 26vw, 112px);
   }
 }
 @media (max-width: 800px) {
@@ -1334,21 +1485,37 @@ footer a:hover {
     max-width: 370px;
   }
   .asLabel text {
-    font-size: 21px;
+    font-size: 20px;
     stroke-width: 8px;
   }
-  .routing {
-    font-size: 13px;
+  .tools {
+    margin-right: auto;
   }
-  .routing bdi {
-    font-size: clamp(11px, 3.15vw, 13px);
+  .join {
+    margin-right: 0;
   }
 }
-@media (max-width: 520px) {
-  .bottom {
-    flex-wrap: wrap;
-  }
-  .sponsor {
+@media (max-width: 540px) {
+  .signal,
+  .asPath {
     font-size: 11px;
+    gap: 7px;
+    padding: 4px 7px;
+  }
+  .phase {
+    font-size: 11px;
+  }
+  .tools {
+    gap: 0;
+  }
+}
+
+.network[data-path="true"] .signal,
+.network[data-path="false"] .asPath {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rejection {
+    animation: appear 0.45s ease-out;
   }
 }
