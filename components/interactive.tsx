@@ -201,3 +201,57 @@ export function Filter({
     </>
   );
 }
+
+export function Participants({ rows }: { rows: string[][] }) {
+  const [query, setQuery] = useState("");
+  const term = normalize(query);
+  const matches = rows.filter((row) => normalize(row.join(" ")).includes(term));
+  return (
+    <section id="participants" className="eventArchive">
+      <h2>شرکت‌کنندگان</h2>
+      <div className="filter">
+        <label>
+          <Search size={19} />
+          <input
+            type="search"
+            placeholder="جست‌وجوی نام، سازمان یا شماره"
+            aria-label="جست‌وجو در شرکت‌کنندگان"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+        <span role="status">
+          {fa(matches.length)} از {fa(rows.length)} نفر
+        </span>
+      </div>
+      {matches.length ? (
+        <div className="roster" role="region" aria-label="فهرست شرکت‌کنندگان" tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">شماره</th>
+                <th scope="col">نام و نام خانوادگی</th>
+                <th scope="col">شرکت یا سازمان</th>
+              </tr>
+            </thead>
+            <tbody>
+              {matches.map(([id, name, org]) => (
+                <tr key={id || name}>
+                  <td>{id ? fa(id) : "—"}</td>
+                  <th scope="row">{name}</th>
+                  <td>
+                    <bdi>{org || "—"}</bdi>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="empty">
+          موردی پیدا نشد. <button onClick={() => setQuery("")}>پاک کردن جست‌وجو</button>
+        </p>
+      )}
+    </section>
+  );
+}

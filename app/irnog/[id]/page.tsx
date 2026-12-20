@@ -1,6 +1,9 @@
+import { rosterFor } from "@/lib/rosters";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Play, FileText } from "lucide-react";
 import { Page } from "@/components/common";
+import { EventArchive } from "@/components/event-archive";
+import assets from "@/lib/archive-media.json";
 import { Gallery } from "@/components/interactive";
 import { events, fa, recordings } from "@/lib/events";
 
@@ -17,6 +20,7 @@ export async function generateMetadata(props: Props) {
 
 export default async function EventPage(props: Props) {
   const e = await eventFor(props);
+  const rows = rosterFor(e.id);
   return (
     <Page title={"ایرناگ " + fa(e.id) + " در " + e.city} parent={["همایش‌ها", "/irnog"]}>
       <section className="eventIntro">
@@ -41,6 +45,24 @@ export default async function EventPage(props: Props) {
             <a className="button" href="#schedule">
               برنامهٔ روز همایش
             </a>
+            {rows.length > 0 && (
+              <a className="inline" href="#participants">
+                فهرست شرکت‌کنندگان
+              </a>
+            )}
+            {(e.id === 1 || e.id === 5) && (
+              <a className="inline" href="#photos">
+                گالری عکس
+              </a>
+            )}
+            {e.id >= 5 && (
+              <a
+                className="inline"
+                href={e.id === 5 ? assets["5"][1] : e.id === 6 ? assets["6"][0] : assets["7"][0]}
+              >
+                پوستر برنامه
+              </a>
+            )}
             {e.resources?.map(([label, url]) => (
               <a className="inline" href={url} key={url}>
                 {label}
@@ -59,12 +81,13 @@ export default async function EventPage(props: Props) {
         ) : null}
       </section>
       {e.id === 7 && (
-        <section className="callout">
+        <section className="callout" id="workshops">
           <h2>کارگاه‌های ۱۷ اردیبهشت</h2>
           <p>
             یک روز پیش از همایش، دو کارگاه حضوری در هتل آسمان برگزار شد. طبقهٔ سوم میزبان کارگاه مبانی
             IPv6 و طبقهٔ چهارم میزبان کارگاه امنیت پیشرفتهٔ شبکه بود.
           </p>
+          <p>ظرفیت هر دو کارگاه تکمیل شد. برای مبانی IPv6 فهرست رزرو نیز در نظر گرفته شده بود.</p>
           <a className="inline" href="https://t.me/irnog/352">
             اطلاعیهٔ کارگاه‌ها
           </a>
@@ -110,13 +133,15 @@ export default async function EventPage(props: Props) {
           ))}
         </ol>
       </section>
-      <p className="source">
-        <a className="inline" href={"https://www.irnog.net/irnog" + e.id + "/"}>
-          صفحهٔ اصلی ایرناگ {fa(e.id)}
-          {e.id !== 3 ? " و فهرست شرکت‌کنندگان" : ""}
-        </a>
-        {e.id === 7 && <> · عکس‌ها از ابر آسیاتک</>}
-      </p>
+      <EventArchive id={e.id} rows={rows} />
+      {e.id === 7 && (
+        <p className="source">
+          عکس‌ها از ابر آسیاتک ·{" "}
+          <a className="inline" href="https://evand.com/events/irnog7">
+            صفحهٔ رویداد در ایوند
+          </a>
+        </p>
+      )}
       <nav className="adjacent" aria-label="همایش‌های دیگر">
         {e.id > 1 && (
           <a href={"/irnog/" + (e.id - 1)}>

@@ -4,6 +4,7 @@ import { readdirSync } from "node:fs";
 import { extname, relative, join } from "node:path";
 
 const types = {
+  ".pdf": "application/pdf",
   ".html": "text/html; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
   ".css": "text/css",
@@ -25,8 +26,8 @@ const files = new Set(
 const port = Number(process.env.PORT || 3000);
 createServer(async (req, res) => {
   try {
-    const path = req.url.split("?")[0];
-    const file = path === "/" ? "/index.html" : files.has(path) ? path : path + ".html";
+    const path = decodeURIComponent(req.url.split("?")[0]);
+    const file = path.endsWith("/") ? path + "index.html" : files.has(path) ? path : path + ".html";
     const found = files.has(file);
     const target = found ? file : "/404.html";
     const data = await readFile("out" + target);

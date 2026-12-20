@@ -1,3 +1,4 @@
+import original from "@/lib/original-rules.json";
 import { Page } from "@/components/common";
 import { RulesMarkDownText } from "@/lib/rules";
 export const metadata = { title: "شیوه‌نامهٔ ایرناگ" };
@@ -28,9 +29,12 @@ export default function Rules() {
             </ul>
           </section>
         ))}
-        <a className="inline" href="https://www.irnog.net/شیوه-نامه/">
-          نسخهٔ اصلی شیوه‌نامه
-        </a>
+        <details id="original">
+          <summary className="inline">متن اصلی شیوه‌نامه</summary>
+          {original.map((line, i) => (
+            <p key={i}>{line}</p>
+          ))}
+        </details>
       </div>
     </Page>
   );

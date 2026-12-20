@@ -24,9 +24,10 @@ test("every RIS origin can open and appears once per round", () => {
   }
 });
 
-const pages = readdirSync("out", { recursive: true }).filter((x) => x.endsWith(".html"));
+const exported = readdirSync("out", { recursive: true }).filter((x) => x.endsWith(".html"));
 const html = (name) =>
   readFileSync("out/" + name + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+const pages = exported.filter((file) => !html(file.slice(0, -5)).includes('http-equiv="refresh"'));
 test("all public pages have Persian headings and RTL layout", () => {
   for (const name of [
     "index",
@@ -50,7 +51,7 @@ test("all public pages have Persian headings and RTL layout", () => {
   }
 });
 test("internal links, anchors and assets resolve", () => {
-  for (const file of pages) {
+  for (const file of exported) {
     const page = html(file.slice(0, -5));
     for (const [, url] of page.matchAll(/(?:href|src)="([^"]*)"/g)) {
       if (!url.startsWith("/") && !url.startsWith("#")) continue;
@@ -153,4 +154,45 @@ test("five named social logos in each footer and the contact section", () => {
       for (const icon of names) assert.ok(group.includes('src="/logo/' + icon + '.svg"'), file + icon);
     }
   }
+});
+
+test("historical links resolve locally and no page depends on WordPress", () => {
+  assert.equal(exported.length - pages.length, 60);
+  for (const file of exported)
+    assert.doesNotMatch(html(file.slice(0, -5)), /https?:\/\/(www\.)?irnog\.net\//i);
+  for (let i = 1; i <= 7; i++) {
+    for (const suffix of ["", "/index"])
+      assert.ok(html("irnog" + i + suffix).includes('content="0;url=/irnog/' + i + '"'));
+  }
+  const pdfs = [...html("irnog/2").matchAll(/href="(\/wp-content\/[^"]+\.pdf)"/g)];
+  assert.equal(pdfs.length, 7);
+  for (const [, pdf] of pdfs)
+    assert.equal(
+      readFileSync("out" + pdf)
+        .subarray(0, 5)
+        .toString(),
+      "%PDF-",
+    );
+});
+test("only externally supplied rosters appear in the archive", () => {
+  const file = process.env.IRNOG_ROSTER_FILE;
+  const lists = file ? JSON.parse(readFileSync(file, "utf8")) : {};
+  for (let id = 1; id <= 7; id++) {
+    const count = lists[id]?.length ?? 0;
+    const page = html("irnog/" + id);
+    assert.equal((page.match(/scope="row"/g) || []).length, count);
+    assert.equal(page.includes('href="#participants"'), count > 0);
+    assert.equal(page.includes('id="participants"'), count > 0);
+  }
+});
+
+test("event archive serves its own photos, sponsors and original rules", () => {
+  const media = JSON.parse(readFileSync("lib/archive-media.json", "utf8"));
+  for (const path of Object.values(media).flat()) {
+    assert.ok(path && existsSync("out" + path), path);
+  }
+  assert.equal(media[1].length, 48);
+  assert.equal(media.thumbnails.length, 48);
+  assert.ok(html("irnog/4").includes('src="/logo/sindad.png"'));
+  assert.ok(html("rules").includes('id="original"'));
 });

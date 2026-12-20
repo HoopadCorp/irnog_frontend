@@ -109,6 +109,14 @@ export const events: EventInfo[] = [
       "در پنجمین دوره، متخصصان شبکه تجربه‌های خود را دربارهٔ پایش مسیرها، امنیت ابر، طبقه‌بندی ترافیک و آزمون خودکار تغییرات شبکه به اشتراک گذاشتند.",
     resources: [
       ["برنامهٔ اصلی", "https://t.me/irnog/189"],
+      [
+        "مسیریابی با بلد",
+        "https://balad.ir/p/%D9%85%D8%B1%DA%A9%D8%B2-%D9%87%D9%85%D8%A7%DB%8C%D8%B4-%D8%B3%D8%A7%D8%B2%D9%85%D8%A7%D9%86-%D9%85%D8%AF%DB%8C%D8%B1%DB%8C%D8%AA-%D8%B5%D9%86%D8%B9%D8%AA%DB%8C-%D8%B4%D9%87%D8%B1%DA%A9-%D9%88%D8%A7%D9%84%D9%81%D8%AC%D8%B1-%D8%AA%D9%87%D8%B1%D8%A7%D9%86-5Xm24x74fDK8g1#15/35.74703/51.39534",
+      ],
+      [
+        "نقشهٔ گوگل",
+        "https://www.google.com/maps/place/Industrial+Management+Institute+Conference+Center/@35.7465455,51.3909183,17.82z/data=!4m6!3m5!1s0x3f8e06e06685a833:0x643c1896ac35058c!8m2!3d35.7466919!4d51.3906128!16s%2Fg%2F11b5pjzyc2?entry=ttu",
+      ],
       ["مجموعهٔ فیلم‌ها", "https://www.aparat.com/v/EfbUT?playlist=8950710"],
     ],
     agenda: [

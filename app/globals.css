@@ -1694,3 +1694,103 @@ footer a:hover {
     font-size: 13.5px;
   }
 }
+
+.eventArchive {
+  margin-block: 42px;
+}
+.eventArchive h2 {
+  font-size: 1.5rem;
+  margin-bottom: 18px;
+}
+.partnerList,
+.historicGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 14px;
+}
+.partnerList li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.partnerList small {
+  display: block;
+  color: var(--sub);
+}
+.partnerList img {
+  background: white;
+  border-radius: 7px;
+  object-fit: contain;
+  padding: 6px;
+}
+.historicGrid {
+  grid-template-columns: repeat(auto-fill, minmax(min(46%, 195px), 1fr));
+}
+.historicGrid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3/2;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.roster {
+  max-height: min(65vh, 650px);
+  overflow: auto;
+  scrollbar-gutter: stable;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.roster table {
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+  text-align: start;
+}
+.roster th,
+.roster td {
+  padding: 11px clamp(6px, 1.2vw, 20px);
+  text-align: start;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.roster thead th {
+  position: sticky;
+  top: 0;
+  background: var(--night);
+  color: white;
+}
+.roster th:first-child {
+  width: clamp(58px, 10%, 105px);
+}
+.roster tbody th {
+  font-weight: 600;
+  color: var(--ink);
+}
+.roster tr:nth-child(even) {
+  background: var(--soft);
+}
+@media (max-width: 540px) {
+  .roster {
+    font-size: 13px;
+  }
+  .roster th,
+  .roster td {
+    padding: 10px 5px;
+  }
+}
+
+@media (max-width: 540px) {
+  .eventArchive .filter {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .eventArchive .filter label {
+    width: 100%;
+  }
+}
