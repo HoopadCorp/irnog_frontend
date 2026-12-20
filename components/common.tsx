@@ -88,16 +88,9 @@ export function Committee() {
       {members.map(([name, image, profile]) => {
         const person = (
           <>
-            {image ? (
+            <span className="portrait">
               <img loading="lazy" width="64" height="64" src={"/pics/" + image} alt="" />
-            ) : (
-              <span aria-hidden="true" className="initials">
-                {name
-                  .split(" ")
-                  .map((part) => part[0])
-                  .join(" ")}
-              </span>
-            )}
+            </span>
             <span>{name}</span>
           </>
         );

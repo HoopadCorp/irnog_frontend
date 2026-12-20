@@ -11,7 +11,7 @@ export const members = [
   ["بهنام یزدانی", "behnamYazdani.jpg", "behnamyazdani"],
   ["مریم آل‌طاها", "MaryamAltaha.jpg", ""],
   ["محمد مظفری", "MohammadMozafari.jpg", "mohammad-mozafary"],
-  ["آیسان نظرمحمدی", "", "aysan-nazarmohammadi-0b72b51a6"],
+  ["آیسان نظرمحمدی", "aysan.jpg", "aysan-nazarmohammadi-0b72b51a6"],
 ];
 
 export const photos = [

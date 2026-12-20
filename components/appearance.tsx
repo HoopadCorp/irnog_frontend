@@ -127,7 +127,6 @@ function Backdrop({ stopped }: { stopped: boolean }) {
           ctx.stroke();
           if ((i + j) % 8 === 0) {
             const f = (t * 0.15 + i * 0.53) % 1;
-            if (light) ctx.globalAlpha = Math.min(1, ctx.globalAlpha * 1.1);
             ctx.fillStyle = "#f47b20";
             ctx.beginPath();
             ctx.arc(x + dx * f, y + dy * f, light ? 2.8 : 2, 0, Math.PI * 2);

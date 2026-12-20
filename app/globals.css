@@ -381,12 +381,19 @@ header {
   flex: 0 0 calc((100% + var(--spacing)) / var(--columns) - var(--spacing));
   min-width: 0;
 }
-.team .initials {
-  display: grid;
-  place-items: center;
-  background: var(--night);
-  color: #ffb675;
-  font-size: 21px;
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* 320px square at (224,416) in the original 721 × 1280 photograph. */
+.portrait img[src="/pics/aysan.jpg"] {
+  position: absolute;
+  max-width: none;
+  width: 225.3125%;
+  height: 400%;
+  top: -130%;
+  left: -70%;
 }
 .team li > * {
   height: 100%;
@@ -411,10 +418,10 @@ header {
   top: 12px;
   color: var(--sub);
 }
-.team img,
-.team .initials {
+.team .portrait {
   border-radius: 50%;
-  object-fit: cover;
+  position: relative;
+  overflow: hidden;
   width: 72px;
   height: 72px;
   box-shadow: 0 0 0 4px var(--paper);
@@ -866,8 +873,7 @@ footer a:hover {
   .team {
     --columns: 2;
   }
-  .team img,
-  .team .initials {
+  .team .portrait {
     width: 59px;
     height: 59px;
   }
@@ -1451,9 +1457,10 @@ footer a:hover {
   color: #d5e7ff;
   box-shadow: 0 5px 16px #05132944;
 }
-.signal {
+.signal,
+.asPath {
   top: 0;
-  right: 0;
+  left: 0;
 }
 .signal:before {
   content: "";
@@ -1463,25 +1470,11 @@ footer a:hover {
   border-radius: 50%;
   box-shadow: 0 0 9px #58e4c1;
 }
-.signal.denied:before {
-  background: #ff978a;
-  box-shadow: 0 0 9px #ff8065;
-}
-.signal.denied {
-  border-color: #c47468;
-}
-.phase {
-  font:
-    500 10.5px/1.6 "Vazirmatn Variable",
-    sans-serif;
-  color: #ffc287;
-}
-.denied .phase {
-  color: #ffb2a6;
-}
 .asPath {
-  top: 0;
-  right: 0;
+  max-width: 100%;
+  white-space: normal;
+  flex-wrap: wrap;
+  justify-content: center;
   border-inline-start: 2px solid var(--orange);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1549,9 +1542,6 @@ footer a:hover {
     gap: 7px;
     padding: 4px 7px;
   }
-  .phase {
-    font-size: 10px;
-  }
   .tools {
     gap: 0;
   }
@@ -1561,12 +1551,6 @@ footer a:hover {
 .network[data-path="false"] .asPath {
   display: none;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .rejection {
-    animation: appear 0.45s ease-out;
-  }
-}
-
 @media (min-width: 1400px) {
   .mastBody {
     grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
@@ -1706,8 +1690,7 @@ footer a:hover {
     font-size: 20px;
   }
   .signal,
-  .asPath,
-  .phase {
+  .asPath {
     font-size: 13.5px;
   }
 }

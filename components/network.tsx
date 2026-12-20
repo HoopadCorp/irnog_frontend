@@ -3,6 +3,9 @@
 import { animationSpeed, useAnimation } from "./appearance";
 import { useEffect, useRef, useState } from "react";
 
+import snapshot from "../lib/iran-paths.json";
+import { rotatePaths } from "../lib/rotation.mjs";
+
 type Point = [number, number];
 const mobileCount = 18;
 const anchors: Point[] = [
@@ -31,33 +34,24 @@ const anchors: Point[] = [
   [161, 340],
   [414, 408],
 ];
-// Each path starts at the observer. Its local ASN is not in the received AS_PATH.
+// Two layouts for the same five hops. Only the active layout carries labels.
 const routes = [
   [14, 2, 6, 8, 10],
   [14, 1, 5, 7, 10],
 ];
-const systems = [
-  { node: 14, asn: 64512, dx: 40, dy: -27 },
-  { node: 2, asn: 64513, dx: 0, dy: -26 },
-  { node: 6, asn: 64515, dx: 0, dy: -26 },
-  { node: 8, asn: 64518, dx: 0, dy: -26 },
-  { node: 10, asn: 64520, dx: -36, dy: 30 },
-  { node: 1, asn: 64514, dx: -12, dy: 32 },
-  { node: 5, asn: 64516, dx: -12, dy: 31 },
-  { node: 7, asn: 64519, dx: 20, dy: 34 },
-];
-const asns = new Map(systems.map(({ node, asn }) => [node, asn]));
-// Fictional RPKI data: only AS64520 may originate the /48. Its authorized
-// providers are 64518 and 64519. Invalid candidates never enter the selected path.
-const phases = [
-  { route: 0, label: "اعلان مسیر اصلی", detail: "2001:db8:1200::/48" },
-  { route: 0, label: "مبدأ مجاز", detail: "RPKI · ROA → AS64520" },
-  { route: 0, label: "رد مبدأ غیرمجاز", detail: "ROV × AS64525", rejected: true },
-  { route: 1, label: "پس‌گرفتن مسیر اصلی", detail: "BGP − AS64513" },
-  { route: 1, label: "مسیر جایگزین", detail: "2001:db8:1200::/48" },
-  { route: 1, label: "رد تأمین‌کنندهٔ غیرمجاز", detail: "ASPA × 64520 → 64523", rejected: true },
-  { route: 0, label: "بازگشت مسیر اصلی", detail: "BGP + AS64513" },
-];
+const offsets = new Map<number, Point>([
+  [14, [40, -27]],
+  [2, [0, 24]],
+  [6, [0, 24]],
+  [8, [0, -26]],
+  [10, [-36, 30]],
+  [1, [-12, 32]],
+  [5, [-12, 31]],
+  [7, [20, 34]],
+]);
+// Describe validation steps without implying a verdict for an observed ASN.
+const phases = ["BGP · UPDATE", "RPKI · ROA", "ROV · Origin check", "ASPA · Provider check"];
+const slotDuration = 6;
 
 function trace(points: Point[], route: number[]) {
   return "M" + route.map((i) => points[i].join(" ")).join("L");
@@ -82,11 +76,14 @@ export function Network() {
   const ref = useRef<SVGSVGElement>(null);
   const elapsed = useRef(0);
   const [stepIndex, setStepIndex] = useState(0);
-  const phase = Math.floor(stepIndex / 2);
-  const showPath = (phase === 0 || phase === 4 || phase === 6) && stepIndex % 2 === 1;
-  const active = phases[phase].route;
+  const slotIndex = Math.floor(stepIndex / 2);
+  const showPath = stepIndex % 2 === 1;
+  const [path, setPath] = useState<number[]>([]);
+  const rotation = useRef<ReturnType<typeof rotatePaths> | null>(null);
+  const lastSlot = useRef(-1);
+  const active = slotIndex % routes.length;
   const { paused, reduce } = useAnimation();
-  const event = phases[phase];
+  const event = phases[slotIndex % phases.length];
   useEffect(() => {
     const svg = ref.current;
     if (!svg) return;
@@ -106,9 +103,15 @@ export function Network() {
       last = 0;
     let pointer: Point | null = null;
     function draw(time: number) {
-      const next = Math.floor((time % 28) / 2);
+      const next = Math.floor((time * 2) / slotDuration);
       if (next !== previous) {
         previous = next;
+        const slot = Math.floor(time / slotDuration);
+        if (slot !== lastSlot.current) {
+          lastSlot.current = slot;
+          rotation.current ??= rotatePaths(snapshot.paths);
+          setPath(rotation.current.next().value);
+        }
         setStepIndex(next);
       }
       const count = narrow.matches ? mobileCount : anchors.length;
@@ -116,7 +119,8 @@ export function Network() {
         .slice(0, count)
         .concat(extra)
         .map(([x, y], i): Point => {
-          if (asns.has(i)) return [x + 5 * Math.sin(time * 0.65 + i), y + 4 * Math.cos(time * 0.56 + i)];
+          if (offsets.has(i))
+            return [x + 5 * Math.sin(time * 0.65 + i), y + 4 * Math.cos(time * 0.56 + i)];
           const dx = pointer ? pointer[0] - x : 0,
             dy = pointer ? pointer[1] - y : 0;
           const attraction = Math.max(0, 1 - Math.hypot(dx, dy) / 135) * 0.32;
@@ -132,12 +136,14 @@ export function Network() {
       dots.forEach((dot, i) => {
         if (i < count) dot.setAttribute("transform", "translate(" + points[i] + ")");
       });
-      systems.forEach(({ node, dx, dy }, i) =>
+      const route = routes[Math.floor(time / slotDuration) % routes.length];
+      route.forEach((node, i) => {
+        const [dx, dy] = offsets.get(node)!;
         labels[i].setAttribute(
           "transform",
           `translate(${points[node][0] + dx} ${points[node][1] + dy})`,
-        ),
-      );
+        );
+      });
       if (extra.length)
         outer.setAttribute(
           "d",
@@ -149,9 +155,8 @@ export function Network() {
       links(points).forEach((path, i) => edges[i].setAttribute("d", path));
       routes.forEach((route, i) => {
         wires[i].setAttribute("d", trace(points, route));
-        const cycle = time % 28;
-        const sinceSwitch = cycle >= 24 ? cycle - 24 : cycle >= 12 ? cycle - 12 : cycle;
-        const pos = (sinceSwitch * 1.6) % (route.length - 1);
+        const pos =
+          (((time % slotDuration) * 2 * (route.length - 1)) / slotDuration) % (route.length - 1);
         const step = Math.floor(pos),
           f = pos - step;
         const [x, y] = points[route[step]],
@@ -236,7 +241,11 @@ export function Network() {
       data-route={active}
       data-path={showPath}
       role="img"
-      aria-label="شبیه‌سازی BGP و اعتبارسنجی مسیر با RPKI و ASPA"
+      aria-label={
+        showPath
+          ? "بخشی از مسیر ثبت‌شده در RIPE RIS " + path.join(" ")
+          : "شبیه‌سازی BGP و اعتبارسنجی مسیر با RPKI و ASPA"
+      }
     >
       <svg ref={ref} viewBox="0 0 580 450" aria-hidden="true">
         <defs>
@@ -276,10 +285,9 @@ export function Network() {
               key={i}
               className="wire"
               d={trace(anchors, route)}
-              stroke={i === active ? "#ff913e" : "#89afd8"}
-              opacity={i === active ? 1 : 0.62}
-              strokeDasharray={i === active ? undefined : "5 6"}
-              strokeWidth={i === active ? 2 : 1.4}
+              stroke="#ff913e"
+              visibility={i === active ? "visible" : "hidden"}
+              strokeWidth="2"
             />
           ))}
         </g>
@@ -301,45 +309,28 @@ export function Network() {
             <circle r="2.4" fill="#fff7ce" />
           </g>
         ))}
-        {event.rejected && (
-          <g stroke="#ff9582" fill="none" strokeWidth="2.5" className="rejection">
-            <path
-              d={phase === 2 ? "M542 167 L540 301 L486 369" : "M542 167 L540 301"}
-              strokeDasharray="6 5"
-            />
-            <circle cx="540" cy="301" r="14" fill="#401e2b" />
-            <path d="M534 295l12 12m0-12-12 12" />
-          </g>
-        )}
         <image href="/logo/network.svg" x="158" y="96" width="256" height="256" />
-        {systems.map(({ node, asn, dx, dy }) => (
-          <g
-            className="asLabel"
-            key={asn}
-            transform={`translate(${anchors[node][0] + dx} ${anchors[node][1] + dy})`}
-          >
-            <text
-              textAnchor="middle"
-              dominantBaseline="central"
-              fill={routes[active].includes(node) ? "#ffbe85" : "#bad1ef"}
+        {routes[active].map((node, i) => {
+          const [dx, dy] = offsets.get(node)!;
+          return (
+            <g
+              className="asLabel"
+              key={i}
+              transform={`translate(${anchors[node][0] + dx} ${anchors[node][1] + dy})`}
             >
-              AS{asn}
-            </text>
-          </g>
-        ))}
+              <text textAnchor="middle" dominantBaseline="central" fill="#ffbe85">
+                {path.length ? "AS" + path[i] : ""}
+              </text>
+            </g>
+          );
+        })}
       </svg>
-      <span className={"signal" + (event.rejected ? " denied" : "")} key={phase} dir="ltr">
-        <bdi>{event.detail}</bdi>
-        <span className="phase" dir="rtl">
-          {event.label}
-        </span>
+      <span className="signal" key={slotIndex} dir="ltr">
+        <bdi>{event}</bdi>
       </span>
-      <span className="asPath" key={"route" + active} dir="ltr">
-        AS_PATH{" "}
-        {routes[active]
-          .slice(1)
-          .map((node) => asns.get(node))
-          .join(" ")}
+      <span className="asPath" dir="ltr" title={snapshot.collector + " · " + snapshot.snapshot}>
+        <span>RIS · AS_PATH</span>
+        <bdi>{path.join(" ")}</bdi>
       </span>
     </div>
   );

@@ -2,6 +2,28 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 
+import { rotatePaths } from "../lib/rotation.mjs";
+
+test("every RIS origin can open and appears once per round", () => {
+  const { paths } = JSON.parse(readFileSync("lib/iran-paths.json", "utf8"));
+  assert.equal(paths.length, 29);
+  for (const path of paths) {
+    assert.equal(path.length, 5);
+    assert.equal(new Set(path).size, 5);
+    assert.ok(path.every((asn) => asn > 0 && asn < 4200000000 && (asn < 64496 || asn > 65551)));
+  }
+  paths.forEach((path, i) => {
+    const rotation = rotatePaths(paths, () => (i + 0.5) / paths.length);
+    assert.deepEqual(rotation.next().value, path);
+  });
+  const rotation = rotatePaths(paths);
+  for (let i = 0; i < 100; i++) {
+    const round = paths.map(() => rotation.next().value);
+    assert.equal(new Set(round.map((path) => path.at(-1))).size, paths.length);
+    assert.deepEqual(new Set(round), new Set(paths));
+  }
+});
+
 const pages = readdirSync("out", { recursive: true }).filter((x) => x.endsWith(".html"));
 const html = (name) =>
   readFileSync("out/" + name + ".html", "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
@@ -60,13 +82,13 @@ test("committee portraits are distinct and the retired entry is absent", () => {
     const page = html(route);
     assert.doesNotMatch(page, /Keshizadeh|ابراهیم/i);
     const portraits = [...page.matchAll(/<img[^>]*src="(\/pics\/[^"]+)"/g)].map((m) => m[1]);
-    assert.equal(new Set(portraits.map((path) => readFileSync("out" + path, "base64"))).size, 10);
+    assert.equal(new Set(portraits.map((path) => readFileSync("out" + path, "base64"))).size, 11);
     assert.ok(portraits.includes("/pics/vahid.png"));
     const team = page.match(/<ul class="team">(.+?)<\/ul>/s)[1];
     assert.equal(team.match(/<li>/g)?.length, 11);
     assert.equal(team.match(/<span>آیسان نظرمحمدی<\/span>/g)?.length, 1);
     assert.ok(team.includes("https://www.linkedin.com/in/aysan-nazarmohammadi-0b72b51a6/"));
-    assert.match(team, /class="initials">آ ن<\/span>/);
+    assert.ok(portraits.includes("/pics/aysan.jpg"));
   }
 });
 test("registration and proposals do not simulate submission", () => {
@@ -85,7 +107,8 @@ test("brand, favicon and direct conference links are present", () => {
 });
 test("the BGP illustration identifies itself and development credit is site-wide", () => {
   const home = html("index");
-  for (const value of ["شبیه‌سازی BGP", "2001:db8:1200::/48", "AS_PATH", "64513 64515 64518 64520"])
+  assert.doesNotMatch(home, /class="phase"/);
+  for (const value of ["شبیه‌سازی BGP", "BGP · UPDATE", "AS_PATH"])
     assert.ok(home.includes(value), value);
   for (const file of pages)
     assert.match(
