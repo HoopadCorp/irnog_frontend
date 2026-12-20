@@ -1256,11 +1256,14 @@ footer a:hover {
     display: none;
   }
 }
+.bottom .freebsd {
+  flex: 0 0 88px;
+}
 .sponsor {
   display: block;
   font-size: 12px;
   color: #acbfd7;
-  margin-top: 3px;
+  min-width: 0;
 }
 .sponsor a {
   color: #dfebfa;
@@ -1274,9 +1277,6 @@ footer a:hover {
   stroke-linejoin: round;
 }
 @media (max-width: 520px) {
-  .bottom {
-    flex-wrap: wrap;
-  }
   .sponsor {
     font-size: 11px;
   }

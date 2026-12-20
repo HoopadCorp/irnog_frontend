@@ -125,7 +125,7 @@ function Backdrop({ stopped }: { stopped: boolean }) {
           ctx.stroke();
           if ((i + j) % 8 === 0) {
             const f = (t * 0.15 + i * 0.53) % 1;
-            if (light) ctx.globalAlpha = Math.min(1, ctx.globalAlpha * 2.4);
+            if (light) ctx.globalAlpha = Math.min(1, ctx.globalAlpha * 1.1);
             ctx.fillStyle = "#f47b20";
             ctx.beginPath();
             ctx.arc(x + dx * f, y + dy * f, light ? 2.8 : 2, 0, Math.PI * 2);
@@ -133,7 +133,7 @@ function Backdrop({ stopped }: { stopped: boolean }) {
           }
         }
         ctx.globalAlpha = weight * 0.8;
-        ctx.fillStyle = light ? (i % 4 ? "#275d93" : "#ef690c") : i % 4 ? "#518cc8" : "#fa8737";
+        ctx.fillStyle = light ? (i % 4 ? "#275d93" : "#f47b20") : i % 4 ? "#518cc8" : "#fa8737";
         ctx.beginPath();
         ctx.arc(x, y, (i % 4 ? 2 : 3) + (light ? 0.6 : 0), 0, Math.PI * 2);
         ctx.fill();

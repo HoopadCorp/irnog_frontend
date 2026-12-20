@@ -97,3 +97,19 @@ test("theme and graph controls are available on every page", () => {
   }
   assert.doesNotMatch(html("index"), /class="routing"/);
 });
+
+test("FreeBSD credit follows the development sponsor on every page", () => {
+  const badge = readFileSync("out/logo/power-button.gif");
+  assert.equal(badge.readUInt16LE(6), 88);
+  assert.equal(badge.readUInt16LE(8), 31);
+  for (const file of pages) {
+    const footer = html(file.slice(0, -5)).split("<footer>")[1].split("</footer>")[0];
+    assert.doesNotMatch(footer, /©|href="#top"|بالای صفحه/, file);
+    assert.ok(footer.includes('src="/logo/power-button.gif"'), file);
+    assert.match(
+      footer,
+      /امن افزار هوپاد.*lang="en" dir="ltr" href="https:\/\/www\.freebsd\.org\/"><img [^>]*alt="Powered by FreeBSD"[^>]*><\/a>/s,
+      file,
+    );
+  }
+});

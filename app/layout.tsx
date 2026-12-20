@@ -4,7 +4,7 @@ import "./globals.css";
 import { Appearance } from "@/components/appearance";
 import { Navigation } from "@/components/interactive";
 import { email, social } from "@/lib/content";
-import { ArrowUp, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 
 export const metadata: Metadata = {
   title: { default: "ایرناگ | گروه گردانندگان شبکهٔ اینترنت ایران", template: "%s | ایرناگ" },
@@ -66,14 +66,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 </div>
               </div>
               <div className="bottom">
-                <div>
-                  © گروه گردانندگان شبکهٔ اینترنت ایران
-                  <small className="sponsor">
-                    توسعهٔ وب‌سایت با حمایت <a href="https://hoopadcloud.com/">امن افزار هوپاد</a>
-                  </small>
-                </div>
-                <a href="#top">
-                  بالای صفحه <ArrowUp size={16} />
+                <small className="sponsor">
+                  توسعهٔ وب‌سایت با حمایت <a href="https://hoopadcloud.com/">امن افزار هوپاد</a>
+                </small>
+                <a className="freebsd" lang="en" dir="ltr" href="https://www.freebsd.org/">
+                  <img src="/logo/power-button.gif" width="88" height="31" alt="Powered by FreeBSD" />
                 </a>
               </div>
             </div>
