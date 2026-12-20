@@ -102,6 +102,9 @@ export function Network() {
     const packets = svg.querySelectorAll<SVGGElement>(".packet");
     const labels = svg.querySelectorAll<SVGGElement>(".asLabel");
     const wires = svg.querySelectorAll<SVGPathElement>(".wire");
+    const outer = svg.querySelector<SVGPathElement>(".outerNodes")!;
+    const grid = svg.querySelector<SVGRectElement>(".surface")!;
+    let extra: Point[] = [];
     let previous = -1;
     let visible = false,
       frame = 0,
@@ -114,20 +117,23 @@ export function Network() {
         setStepIndex(next);
       }
       const count = narrow.matches ? 24 : anchors.length;
-      const points = anchors.slice(0, count).map(([x, y], i): Point => {
-        if (asns.has(i)) return [x + 5 * Math.sin(time * 0.65 + i), y + 4 * Math.cos(time * 0.56 + i)];
-        const dx = pointer ? pointer[0] - x : 0,
-          dy = pointer ? pointer[1] - y : 0;
-        const attraction = Math.max(0, 1 - Math.hypot(dx, dy) / 135) * 0.32;
-        return [
-          Math.round(
-            (x + 17 * Math.sin(time * (0.44 + (i % 5) * 0.08) + i * 2.3) + dx * attraction) * 10,
-          ) / 10,
-          Math.round(
-            (y + 15 * Math.cos(time * (0.51 + (i % 4) * 0.09) + i * 3.6) + dy * attraction) * 10,
-          ) / 10,
-        ];
-      });
+      const points = anchors
+        .slice(0, count)
+        .concat(extra)
+        .map(([x, y], i): Point => {
+          if (asns.has(i)) return [x + 5 * Math.sin(time * 0.65 + i), y + 4 * Math.cos(time * 0.56 + i)];
+          const dx = pointer ? pointer[0] - x : 0,
+            dy = pointer ? pointer[1] - y : 0;
+          const attraction = Math.max(0, 1 - Math.hypot(dx, dy) / 135) * 0.32;
+          return [
+            Math.round(
+              (x + 17 * Math.sin(time * (0.44 + (i % 5) * 0.08) + i * 2.3) + dx * attraction) * 10,
+            ) / 10,
+            Math.round(
+              (y + 15 * Math.cos(time * (0.51 + (i % 4) * 0.09) + i * 3.6) + dy * attraction) * 10,
+            ) / 10,
+          ];
+        });
       dots.forEach((dot, i) => {
         if (i < count) dot.setAttribute("transform", "translate(" + points[i] + ")");
       });
@@ -137,6 +143,14 @@ export function Network() {
           `translate(${points[node][0] + dx} ${points[node][1] + dy})`,
         ),
       );
+      if (extra.length)
+        outer.setAttribute(
+          "d",
+          points
+            .slice(count)
+            .map(([x, y]) => "M" + x + " " + y + "h.01")
+            .join(""),
+        );
       links(points).forEach((path, i) => edges[i].setAttribute("d", path));
       routes.forEach((route, i) => {
         wires[i].setAttribute("d", trace(points, route));
@@ -175,10 +189,33 @@ export function Network() {
       sync();
     });
     observer.observe(svg);
+    // Extend the graph horizontally without stretching the logo or its routing labels.
+    const size = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (!height) return;
+      const margin = Math.max(0, ((450 * width) / height - 580) / 2);
+      svg.setAttribute("viewBox", [-margin, 0, 580 + 2 * margin, 450].join(" "));
+      grid.setAttribute("x", String(-margin));
+      grid.setAttribute("width", String(580 + 2 * margin));
+      extra = [];
+      const columns = Math.min(8, Math.floor(margin / 68));
+      for (let col = 0; col < columns; col++) {
+        const offset = ((col + 0.62) * margin) / columns;
+        for (let row = 0; row < 5; row++) {
+          const y = 45 + row * 88 + 18 * Math.sin(row * 7 + col * 4);
+          extra.push([-offset, y], [580 + offset, 450 - y]);
+        }
+      }
+      outer.removeAttribute("d");
+      draw(elapsed.current);
+    });
+    size.observe(svg);
     function move(e: PointerEvent) {
       if (e.pointerType !== "mouse" || paused || reduce) return;
-      const box = (e.currentTarget as SVGSVGElement).getBoundingClientRect();
-      pointer = [((e.clientX - box.left) * 580) / box.width, ((e.clientY - box.top) * 450) / box.height];
+      const matrix = (e.currentTarget as SVGSVGElement).getScreenCTM();
+      if (!matrix) return;
+      const point = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
+      pointer = [point.x, point.y];
     }
     function leave() {
       pointer = null;
@@ -191,6 +228,7 @@ export function Network() {
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      size.disconnect();
       svg.removeEventListener("pointermove", move);
       svg.removeEventListener("pointerleave", leave);
 
@@ -216,7 +254,14 @@ export function Network() {
             />
           </pattern>
         </defs>
-        <rect width="580" height="450" fill="url(#grid)" />
+        <rect className="surface" width="580" height="450" fill="url(#grid)" />
+        <path
+          className="outerNodes"
+          stroke="#ffac6e"
+          strokeLinecap="round"
+          strokeWidth="5"
+          opacity=".85"
+        />
         <g fill="none" stroke="#7ba7da">
           {[152, 185, 216].map((r) => (
             <circle

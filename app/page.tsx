@@ -77,6 +77,16 @@ export default function Home() {
                 width="1800"
                 height="1013"
               />
+              {photos.slice(1, 3).map(([file, alt]) => (
+                <img
+                  key={file}
+                  src={"/events/" + file + ".jpg"}
+                  alt={alt}
+                  width="900"
+                  height="506"
+                  loading="lazy"
+                />
+              ))}
               <ArrowUpLeft />
             </a>
           </article>

@@ -96,7 +96,7 @@ svg {
   vertical-align: middle;
 }
 .wrap {
-  width: min(1152px, 89%);
+  width: 92%;
   margin-inline: auto;
 }
 .skip {
@@ -283,7 +283,7 @@ header {
 }
 .cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 20px;
 }
 .newsCard a {
@@ -440,6 +440,9 @@ footer a:hover {
   border-top: 1px solid #ffffff30;
   font-size: 14px;
 }
+.inner:has(> .prose) {
+  max-width: 810px;
+}
 .inner {
   padding-block: 32px 80px;
 }
@@ -464,7 +467,7 @@ footer a:hover {
   font-size: 18px;
 }
 .prose {
-  max-width: 790px;
+  max-width: 810px;
   font-size: 18px;
   line-height: 2.15;
 }
@@ -552,7 +555,7 @@ footer a:hover {
   margin-block: 25px;
 }
 .eventIntro > div {
-  max-width: 715px;
+  max-width: 810px;
 }
 .eventFacts {
   gap: 18px;
@@ -576,7 +579,7 @@ footer a:hover {
   margin: 0;
   flex: 0 0 43%;
   width: 43%;
-  max-width: 490px;
+  max-width: 1050px;
 }
 .gallery {
   background: var(--night);
@@ -584,6 +587,7 @@ footer a:hover {
   overflow: hidden;
 }
 .gallery img {
+  width: 100%;
   aspect-ratio: 16/9;
   object-fit: cover;
 }
@@ -660,9 +664,6 @@ footer a:hover {
   padding-top: 20px;
 }
 @media (max-width: 1000px) {
-  .wrap {
-    width: 91%;
-  }
   .navbar nav {
     gap: 18px;
   }
@@ -812,9 +813,6 @@ footer a:hover {
   }
 }
 @media (max-width: 520px) {
-  .wrap {
-    width: 90%;
-  }
   .navbar {
     gap: 6px;
   }
@@ -924,7 +922,7 @@ footer a:hover {
   color: #ffac70;
 }
 .lead h1 {
-  font-size: clamp(2.35rem, 4.1vw, 3.65rem);
+  font-size: clamp(2.35rem, 4.1vw, 5.6rem);
   line-height: 1.46;
   letter-spacing: -0.035em;
   color: #f5f8fc;
@@ -936,8 +934,8 @@ footer a:hover {
   font-style: normal;
 }
 .lead p {
-  max-width: 490px;
-  font-size: 18px;
+  max-width: clamp(490px, 37vw, 780px);
+  font-size: clamp(18px, 1.15vw, 24px);
   line-height: 2;
 }
 .lead .button {
@@ -1020,6 +1018,7 @@ footer a:hover {
   flex-wrap: wrap;
 }
 .spotlight p {
+  max-width: 810px;
   margin: 15px 0;
 }
 .hall {
@@ -1031,6 +1030,9 @@ footer a:hover {
   width: 100%;
   aspect-ratio: 16/9;
   object-fit: cover;
+}
+.hall img:not(:first-child) {
+  display: none;
 }
 .hall svg {
   position: absolute;
@@ -1249,7 +1251,9 @@ footer a:hover {
 .network > svg {
   display: block;
   width: 100%;
+  aspect-ratio: 580 / 450;
   height: auto;
+  max-height: clamp(490px, 30vw, 730px);
 }
 @media (max-width: 800px) {
   .network .dot:nth-of-type(n + 26) {
@@ -1517,5 +1521,150 @@ footer a:hover {
 @media (prefers-reduced-motion: no-preference) {
   .rejection {
     animation: appear 0.45s ease-out;
+  }
+}
+
+@media (min-width: 1400px) {
+  .mastBody {
+    grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+  }
+  .navbar nav {
+    margin-inline: auto;
+    gap: clamp(40px, 4vw, 106px);
+  }
+  .navbar .tools {
+    margin-inline-end: 16px;
+  }
+  .block {
+    padding-block: clamp(60px, 4vw, 96px);
+  }
+  .spotlight p,
+  .eventIntro p {
+    font-size: clamp(18px, 1.05vw, 22px);
+  }
+  .bulletins {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(22px, 2vw, 56px);
+  }
+  .bulletins .newsCard a {
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .bulletins .meta {
+    flex-direction: row;
+    align-items: center;
+  }
+  .bulletins .newsCard .textlink {
+    margin-top: auto;
+  }
+  .bulletins .newsCard p {
+    max-width: 740px;
+  }
+  .eventRow,
+  .schedule li {
+    font-size: clamp(17px, 1vw, 21px);
+  }
+  .team {
+    gap: clamp(16px, 1.35vw, 32px);
+  }
+}
+@media (min-width: 1950px) {
+  .team {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: clamp(12px, 1vw, 32px);
+  }
+  .spotlight {
+    grid-template-columns: minmax(0, 810px) minmax(0, 1fr);
+    gap: 5%;
+  }
+  .eventIntro {
+    justify-content: flex-start;
+    gap: clamp(90px, 8vw, 300px);
+  }
+  .eventIntro > div {
+    flex: 1;
+  }
+  .eventIntro .gallery,
+  .eventIntro .historic {
+    flex-basis: 50%;
+    max-width: 1280px;
+  }
+  .eventIntro .historic {
+    max-height: 700px;
+    object-fit: cover;
+  }
+  .eventIntro .gallery img {
+    max-height: 640px;
+  }
+  .callout p {
+    max-width: 810px;
+  }
+  .hall img {
+    max-height: 640px;
+  }
+  .spotlight h2 {
+    font-size: 3rem;
+  }
+
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .newsCard p {
+    max-width: 760px;
+    font-size: 18px;
+  }
+  .footgrid,
+  .navbar {
+    font-size: 18px;
+  }
+  .sectionTitle h2 {
+    font-size: 2.25rem;
+  }
+  .editions > div {
+    gap: 24px;
+  }
+  .editions > div a {
+    width: 52px;
+    height: 52px;
+  }
+}
+@media (min-width: 2400px) {
+  .mastBody {
+    grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
+  }
+  .hall {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    height: clamp(410px, 18vw, 720px);
+    gap: 16px;
+  }
+  .hall img {
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+  }
+  .hall img:first-child {
+    grid-row: span 2;
+  }
+  .hall img:not(:first-child) {
+    display: block;
+    aspect-ratio: 16/9;
+  }
+  .mastBody .lead {
+    justify-self: center;
+  }
+
+  .lead .button,
+  .lead .ghost,
+  .lead .eyebrow {
+    font-size: 20px;
+  }
+  .signal,
+  .asPath,
+  .phase {
+    font-size: 16px;
   }
 }

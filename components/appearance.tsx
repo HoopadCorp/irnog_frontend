@@ -95,8 +95,8 @@ function Backdrop({ stopped }: { stopped: boolean }) {
       const t = time.current;
       const light = document.documentElement.dataset.theme !== "dark";
       const small = width <= 800;
-      const count = small ? 34 : Math.min(116, Math.ceil((width * height) / 13000));
-      const range = small ? 143 : 205;
+      const count = small ? 34 : Math.min(210, Math.ceil((width * height) / 13000));
+      const range = small ? 143 : Math.max(205, Math.min(275, width / 12));
       const nodes = Array.from({ length: count }, (_, i) => {
         const x = width * fraction(0.02 + i * 0.618034) + 25 * Math.sin(t * 0.26 + i * 8);
         const y = height * fraction(0.04 + i * 0.414214) + 24 * Math.cos(t * 0.32 + i * 7);
