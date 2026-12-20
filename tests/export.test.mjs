@@ -78,3 +78,14 @@ test("brand, favicon and direct conference links are present", () => {
   }
   for (let id = 1; id <= 7; id++) assert.ok(html("index").includes('href="/irnog/' + id + '"'));
 });
+test("the BGP illustration identifies itself and development credit is site-wide", () => {
+  const home = html("index");
+  for (const value of ["شبیه‌سازی BGP", "2001:db8:1200::/48", "AS_PATH", "64513 64515 64518 64520"])
+    assert.ok(home.includes(value), value);
+  for (const file of pages)
+    assert.match(
+      html(file.slice(0, -5)),
+      /<footer>.*href="https:\/\/hoopadcloud\.com\/">امن افزار هوپاد<\/a>.*<\/footer>/s,
+      file,
+    );
+});

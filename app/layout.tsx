@@ -57,7 +57,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               </div>
             </div>
             <div className="bottom">
-              <span>© گروه گردانندگان شبکهٔ اینترنت ایران</span>
+              <div>
+                © گروه گردانندگان شبکهٔ اینترنت ایران
+                <small className="sponsor">
+                  توسعهٔ وب‌سایت با حمایت <a href="https://hoopadcloud.com/">امن افزار هوپاد</a>
+                </small>
+              </div>
               <a href="#top">
                 بالای صفحه <ArrowUp size={16} />
               </a>

@@ -1240,3 +1240,115 @@ footer a:hover {
     background: url("/logo/network.svg") center / contain no-repeat;
   }
 }
+.network {
+  position: relative;
+}
+.network > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.motion {
+  position: absolute;
+  bottom: 5px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: #bed1ec;
+  border: 1px solid #ffffff42;
+  background: #0b1f3acc;
+  border-radius: 50%;
+}
+.motion:hover,
+.motion:focus-visible {
+  color: white;
+  border-color: var(--orange);
+}
+@media (max-width: 800px) {
+  .network .dot:nth-of-type(n + 26) {
+    display: none;
+  }
+}
+.sponsor {
+  display: block;
+  font-size: 12px;
+  color: #acbfd7;
+  margin-top: 3px;
+}
+.sponsor a {
+  color: #dfebfa;
+  border-bottom: 1px dotted #8eabc8;
+}
+.asLabel text {
+  font: 600 16px monospace;
+  paint-order: stroke;
+  stroke: #0b1f3a;
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+.routing {
+  margin: 6px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid #ffffff30;
+  font-size: 14px;
+  color: #c4d6ee;
+}
+.routing > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.routing bdi {
+  display: block;
+  text-align: left;
+  font: 14px/1.8 monospace;
+  white-space: nowrap;
+}
+.routing bdi:first-of-type {
+  color: #f6f9ff;
+}
+.phase {
+  color: #ffb475;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .phase,
+  .asPath {
+    animation: reveal 0.65s ease-out;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0.3;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (max-width: 800px) {
+  .network {
+    width: 100%;
+    max-width: 370px;
+  }
+  .asLabel text {
+    font-size: 21px;
+    stroke-width: 8px;
+  }
+  .routing {
+    font-size: 13px;
+  }
+  .routing bdi {
+    font-size: clamp(11px, 3.15vw, 13px);
+  }
+}
+@media (max-width: 520px) {
+  .bottom {
+    flex-wrap: wrap;
+  }
+  .sponsor {
+    font-size: 11px;
+  }
+}
