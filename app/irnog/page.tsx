@@ -8,6 +8,7 @@ export default function Archive() {
       title="بایگانی همایش‌ها"
       summary="برنامهٔ هر دوره را ببینید یا نام یک سخنران، موضوع، شهر یا سال را جست‌وجو کنید."
     >
+      <a className="inline" href="/gallery">گالری عکس همایش‌ها</a>
       <Filter
         label="جست‌وجو در همایش‌ها و ارائه‌ها"
         titles={events.map((e) =>

@@ -9,13 +9,15 @@ export default function News() {
         گزیده‌ای از مطالب{" "}
         <a className="inline" href={channel}>
           کانال رسمی ایرناگ
-        </a>
-        ، به ترتیب تاریخ انتشار
+        </a>{" "}
+        و گزارش‌های رایپ لبز و پیوست به ترتیب تاریخ انتشار
       </p>
       <div className="cards">
         <Filter
           label="جست‌وجو در خبرها"
-          titles={posts.map((p) => [p.category, p.title, p.intro, p.text].join(" "))}
+          titles={posts.map((p) =>
+            [p.category, p.title, p.intro, p.text, p.report?.publisher, p.report?.author].join(" "),
+          )}
         >
           {posts.map((p) => (
             <NewsCard post={p} key={p.id} />

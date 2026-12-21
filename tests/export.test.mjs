@@ -69,13 +69,47 @@ test("all seven conferences and the Isfahan program are available", () => {
     assert.ok(seven.includes(word), word);
 });
 test("news is sourced from the matching Telegram posts", () => {
-  const news = pages.filter((f) => f.startsWith("news/"));
+  const news = pages.filter((f) => /^news\/\d+\.html$/.test(f));
   assert.ok(news.length >= 9);
   for (const file of news) {
     const id = file.slice(5, -5);
     assert.match(id, /^\d{3,}$/);
     assert.ok(html("news").includes('href="/news/' + id + '"'));
     assert.ok(html("news/" + id).includes('href="https://t.me/irnog/' + id + '"'));
+  }
+});
+test("press reports have dated sources, event links and no invented Telegram URLs", () => {
+  const index = html("news");
+  const dates = [...index.matchAll(/<time dateTime="([0-9-]+)"/gi)].map((m) => m[1]);
+  assert.equal(dates.length, 13);
+  assert.deepEqual(dates, [...dates].sort().reverse());
+  for (const [slug, date, source, event] of [
+    [
+      "358",
+      "2025-05-13",
+      "https://labs.ripe.net/author/milad_afshari_1/irnog-beyond-tehran-growing-a-nationwide-network-operators-community-in-iran/",
+      7,
+    ],
+    [
+      "irnog4-hybrid",
+      "2022-02-17",
+      "https://labs.ripe.net/author/milad_afshari_1/the-irnog4-meeting/",
+      4,
+    ],
+    ["irnog4-peivast", "2022-02-04", "https://peivast.com/p/124312", 4],
+    ["irnog-origins", "2022-01-12", "https://peivast.com/p/121890", 1],
+    [
+      "irnog1-ripe",
+      "2017-09-11",
+      "https://labs.ripe.net/author/milad_afshari_1/the-first-iranian-nog-irnog1/",
+      1,
+    ],
+  ]) {
+    const page = html("news/" + slug);
+    assert.ok(index.includes('href="/news/' + slug + '"'));
+    for (const value of [date, source, 'href="/irnog/' + event + '"'])
+      assert.ok(page.includes(value), value);
+    if (slug !== "358") assert.doesNotMatch(page, /href="https:\/\/t.me\/irnog\//);
   }
 });
 test("committee portraits are distinct and the retired entry is absent", () => {
@@ -195,4 +229,17 @@ test("event archive serves its own photos, sponsors and original rules", () => {
   assert.equal(media.thumbnails.length, 48);
   assert.ok(html("irnog/4").includes('src="/logo/sindad.png"'));
   assert.ok(html("rules").includes('id="original"'));
+});
+
+test("gallery lists distinct full-size photos and links the separate Shiraz archive", () => {
+  const page = html("gallery");
+  assert.ok(html("index").includes('href="/gallery"'));
+  assert.ok(page.includes('href="https://t.me/irnog/267"'));
+  const images = [...page.matchAll(/<a href="(\/(?:gallery|events|wp-content)\/[^"]+)"><img/g)].map(
+    (m) => m[1],
+  );
+  assert.equal(images.length, 112);
+  const originals = new Set(images.map((path) => readFileSync("out" + path, "base64")));
+  assert.equal(originals.size, images.length);
+  for (const id of [1, 2, 4, 5, 6, 7]) assert.ok(page.includes('href="/irnog/' + id + '"'));
 });

@@ -12,6 +12,7 @@ const types = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".gif": "image/gif",
+  ".webp": "image/webp",
   ".png": "image/png",
   ".svg": "image/svg+xml",
   ".ico": "image/x-icon",

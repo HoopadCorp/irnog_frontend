@@ -1794,3 +1794,147 @@ footer a:hover {
     width: 100%;
   }
 }
+
+.albumTabs,
+.albumHeading,
+.albumExternal,
+.photoBar,
+.photoArrows,
+.albumHeading a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.albumTabs {
+  flex-wrap: wrap;
+  margin: 25px 0;
+}
+.albumTabs button {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 7px 16px;
+  font-size: 15px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.albumTabs button:hover {
+  border-color: var(--orange);
+}
+.albumTabs [aria-pressed="true"] {
+  background: var(--night);
+  color: white;
+  border-color: var(--orange);
+}
+.album {
+  margin-block: 36px 54px;
+}
+.albumHeading {
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.albumHeading span {
+  font-size: 14px;
+  color: var(--sub);
+}
+.albumExternal {
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: var(--radius);
+  color: var(--blue);
+  justify-content: space-between;
+}
+.photoWall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(44%, 245px), 1fr));
+  gap: clamp(8px, 1vw, 18px);
+}
+.photoWall a {
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--soft);
+  cursor: zoom-in;
+}
+.photoWall img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3/2;
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .photoWall img {
+    transition: transform 0.35s ease;
+  }
+  .photoWall a:hover img {
+    transform: scale(1.045);
+  }
+}
+body:has(.photoViewer[open]) {
+  overflow: hidden;
+}
+.photoViewer {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: #0b1f3a;
+  color: white;
+  width: min(94vw, 1300px);
+  max-height: 96dvh;
+}
+.photoViewer::backdrop {
+  background: #020a19e8;
+}
+.photoViewer img {
+  width: 100%;
+  height: min(72dvh, 75vw);
+  object-fit: contain;
+  background: #030a13;
+}
+.photoBar {
+  justify-content: space-between;
+  padding: 15px 20px;
+  flex-wrap: wrap;
+}
+.photoBar strong,
+.photoBar small {
+  color: white;
+  display: block;
+}
+.photoBar small {
+  color: #b6cee6;
+}
+.photoBar a {
+  text-decoration: underline;
+}
+.photoViewer button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #102e50ef;
+  color: white;
+  border: 1px solid #71829a;
+}
+.photoViewer button:hover {
+  border-color: var(--orange);
+}
+.photoClose {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+@media (max-width: 600px) {
+  .albumTabs button {
+    font-size: 14px;
+    padding: 6px 12px;
+  }
+  .photoBar {
+    padding: 12px;
+  }
+  .albumHeading a {
+    font-size: 14px;
+  }
+}

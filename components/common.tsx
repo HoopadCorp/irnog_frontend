@@ -69,7 +69,10 @@ export function NewsCard({ post }: { post: Post }) {
     <article className="newsCard">
       <a href={"/news/" + post.id}>
         <div className="meta">
-          <span>{post.category}</span>
+          <span>
+            {post.category}
+            {post.report && " · " + post.report.publisher}
+          </span>
           <time dateTime={post.date}>{persianDate(post.date)}</time>
         </div>
         <h3>{post.title}</h3>
